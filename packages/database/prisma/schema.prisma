@@ -1,0 +1,320 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+  
+  roleId    String?
+  role      Role?    @relation(fields: [roleId], references: [id])
+  projects  Project[]
+  exports   Export[]
+  aiJobs    AIJob[]
+  licenses  License[]
+  auditLogs AuditLog[]
+  activityLogs ActivityLog[]
+  sessions Session[]
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  status      String   @default("ACTIVE")
+  
+  users       User[]
+  permissions Permission[]
+}
+
+model Permission {
+  id        String   @id @default(uuid())
+  action    String
+  resource  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+  
+  roleId    String
+  role      Role     @relation(fields: [roleId], references: [id])
+}
+
+model Project {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  albums    Album[]
+}
+
+model Album {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+  
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  pages     AlbumPage[]
+}
+
+model AlbumPage {
+  id        String   @id @default(uuid())
+  pageNumber Int
+  layout    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+  
+  albumId   String
+  album     Album    @relation(fields: [albumId], references: [id])
+}
+
+model Photo {
+  id        String   @id @default(uuid())
+  url       String
+  filename  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+  
+  metadata  PhotoMetadata?
+}
+
+model PhotoMetadata {
+  id        String   @id @default(uuid())
+  width     Int
+  height    Int
+  format    String
+  size      Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+  
+  photoId   String   @unique
+  photo     Photo    @relation(fields: [photoId], references: [id])
+}
+
+model Template {
+  id          String   @id @default(uuid())
+  name        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  status      String   @default("ACTIVE")
+  
+  categoryId  String
+  category    TemplateCategory @relation(fields: [categoryId], references: [id])
+}
+
+model TemplateCategory {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+  
+  templates Template[]
+}
+
+model Background {
+  id        String   @id @default(uuid())
+  name      String
+  url       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+}
+
+model Frame {
+  id        String   @id @default(uuid())
+  name      String
+  url       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+}
+
+model Font {
+  id        String   @id @default(uuid())
+  name      String
+  url       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+}
+
+model Sticker {
+  id        String   @id @default(uuid())
+  name      String
+  url       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+}
+
+model Export {
+  id        String   @id @default(uuid())
+  format    String
+  url       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("PENDING") // PENDING, SUCCESS, FAILED
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model AIJob {
+  id        String   @id @default(uuid())
+  type      String
+  result    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model License {
+  id             String   @id @default(uuid())
+  key            String   @unique
+  activationLimit Int     @default(1)
+  expiresAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+  status         String   @default("ACTIVE") // ACTIVE, EXPIRED, REVOKED
+  
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  devices        LicenseDevice[]
+  activations    ActivationHistory[]
+}
+
+model LicenseDevice {
+  id                 String   @id @default(uuid())
+  machineFingerprint String
+  deviceName         String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  deletedAt          DateTime?
+  status             String   @default("ACTIVE") // ACTIVE, INACTIVE
+  
+  licenseId          String
+  license            License  @relation(fields: [licenseId], references: [id])
+}
+
+model ActivationHistory {
+  id          String   @id @default(uuid())
+  action      String   // ACTIVATE, DEACTIVATE, TRANSFER
+  machineFingerprint String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  status      String   @default("SUCCESS") // SUCCESS, FAILED
+  
+  licenseId   String
+  license     License  @relation(fields: [licenseId], references: [id])
+}
+
+model Notifications {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+}
+
+model Settings {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+  
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  activity  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+  
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model AppConfigurations {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  refreshToken String   @unique
+  deviceInfo   String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deletedAt    DateTime?
+  status       String   @default("ACTIVE") // ACTIVE, REVOKED
+  
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+}

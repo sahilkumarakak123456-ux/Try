@@ -1,0 +1,10 @@
+{
+  "name": "oneclick-album-ai",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*"
+  ]
+}
