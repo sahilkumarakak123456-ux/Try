@@ -142,7 +142,11 @@ model Photo {
   url          String
   thumbnailUrl String?
   filename     String
-  hash         String?  // for deduplication
+  hash         String?  // exact file hash
+  perceptualHash String? // for visual duplicates
+  score        Float?   @default(0) // AI best photo score
+  isDuplicate  Boolean  @default(false)
+  storyGroup   String?  // AI event grouping
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   deletedAt    DateTime?
@@ -166,6 +170,14 @@ model PhotoMetadata {
   colorProfile String?
   createdDate DateTime?
   modifiedDate DateTime?
+  
+  // AI Metrics
+  faceCount     Int?     @default(0)
+  smileCount    Int?     @default(0)
+  eyesOpenCount Int?     @default(0)
+  blurScore     Float?   @default(0)
+  sharpnessScore Float?  @default(0)
+  
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   deletedAt   DateTime?

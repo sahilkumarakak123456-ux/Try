@@ -18,6 +18,21 @@ export const TemplateBrowser = () => {
     fetchTemplates();
   }, []);
 
+  const handleAutoDesign = async (templateId: string) => {
+    // Note: In real app, `albumId` would be fetched from context/props
+    const albumId = 'current-album-id';
+    setLoading(true);
+    try {
+      await axios.post('http://localhost:3003/api/core/ai/auto-layout', { albumId, templateId });
+      alert('Auto layout complete! Refresh canvas to view.');
+    } catch (err) {
+      console.error(err);
+      alert('Failed auto-layout');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleImportPsd = async () => {
     const electron = (window as any).electronAPI;
     if (!electron) return alert('Must run in Electron');
@@ -61,8 +76,18 @@ export const TemplateBrowser = () => {
                 src={`http://localhost:3003${tpl.previewUrl}`} 
                 alt={tpl.name}
                 className="w-full h-auto object-contain rounded"
+                onClick={() => handleAutoDesign(tpl.id)}
+                title="Click to auto-generate layout"
               />
               <div className="text-xs mt-1 truncate px-1" title={tpl.name}>{tpl.name}</div>
+              <div className="absolute top-0 right-0 hidden group-hover:flex p-1 bg-black bg-opacity-50">
+                <button 
+                  onClick={(e) => { e.stopPropagation(); handleAutoDesign(tpl.id); }}
+                  className="text-white text-[10px] bg-purple-600 px-1 rounded"
+                >
+                  Auto Design
+                </button>
+              </div>
             </div>
           ))}
         </div>

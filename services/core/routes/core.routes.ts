@@ -5,6 +5,7 @@ import { PhotoController } from '../controllers/photo.controller';
 import { CanvasController } from '../controllers/canvas.controller';
 import { TemplateController } from '../controllers/template.controller';
 import { AssetController } from '../controllers/asset.controller';
+import { AiController } from '../controllers/ai.controller';
 
 const projectController = new ProjectController();
 const albumController = new AlbumController();
@@ -12,6 +13,7 @@ const photoController = new PhotoController();
 const canvasController = new CanvasController();
 const templateController = new TemplateController();
 const assetController = new AssetController();
+const aiController = new AiController();
 
 export async function coreRoutes(server: FastifyInstance) {
   server.addHook('onRequest', async (request, reply) => {
@@ -50,4 +52,7 @@ export async function coreRoutes(server: FastifyInstance) {
   server.post('/assets/import', assetController.importAssets.bind(assetController));
   server.get('/assets', assetController.list.bind(assetController));
   server.delete('/assets/:id', assetController.delete.bind(assetController));
+
+  server.post('/ai/analyze', aiController.triggerAnalysis.bind(aiController));
+  server.post('/ai/auto-layout', aiController.autoGenerateLayout.bind(aiController));
 }
