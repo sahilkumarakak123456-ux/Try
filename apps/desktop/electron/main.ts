@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import * as path from 'path';
 import Store from 'electron-store';
 
@@ -38,6 +38,17 @@ app.whenReady().then(() => {
   ipcMain.handle('store-delete', (event, key) => {
     store.delete(key);
     return true;
+  });
+
+  ipcMain.handle('dialog-select-photos', async () => {
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'tiff', 'raw'] }]
+    });
+    if (canceled) {
+      return [];
+    }
+    return filePaths;
   });
 
   createWindow();

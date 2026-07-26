@@ -67,16 +67,19 @@ model Permission {
 }
 
 model Project {
-  id        String   @id @default(uuid())
-  name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt DateTime?
-  status    String   @default("ACTIVE")
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  isFavourite Boolean  @default(false)
+  isPinned    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  status      String   @default("ACTIVE") // ACTIVE, ARCHIVED, DELETED
   
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  albums    Album[]
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  albums      Album[]
 }
 
 model Album {
@@ -90,6 +93,7 @@ model Album {
   projectId String
   project   Project  @relation(fields: [projectId], references: [id])
   pages     AlbumPage[]
+  photos    Photo[]
 }
 
 model AlbumPage {
@@ -106,30 +110,41 @@ model AlbumPage {
 }
 
 model Photo {
-  id        String   @id @default(uuid())
-  url       String
-  filename  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt DateTime?
-  status    String   @default("ACTIVE")
+  id           String   @id @default(uuid())
+  url          String
+  thumbnailUrl String?
+  filename     String
+  hash         String?  // for deduplication
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deletedAt    DateTime?
+  status       String   @default("ACTIVE")
   
-  metadata  PhotoMetadata?
+  albumId      String?
+  album        Album?   @relation(fields: [albumId], references: [id])
+  metadata     PhotoMetadata?
 }
 
 model PhotoMetadata {
-  id        String   @id @default(uuid())
-  width     Int
-  height    Int
-  format    String
-  size      Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt DateTime?
-  status    String   @default("ACTIVE")
+  id          String   @id @default(uuid())
+  width       Int
+  height      Int
+  format      String
+  size        Int
+  camera      String?
+  lens        String?
+  orientation Int?
+  gps         String?
+  colorProfile String?
+  createdDate DateTime?
+  modifiedDate DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  status      String   @default("ACTIVE")
   
-  photoId   String   @unique
-  photo     Photo    @relation(fields: [photoId], references: [id])
+  photoId     String   @unique
+  photo       Photo    @relation(fields: [photoId], references: [id])
 }
 
 model Template {

@@ -1,0 +1,33 @@
+import { FastifyInstance } from 'fastify';
+import { ProjectController } from '../controllers/project.controller';
+import { AlbumController } from '../controllers/album.controller';
+import { PhotoController } from '../controllers/photo.controller';
+
+const projectController = new ProjectController();
+const albumController = new AlbumController();
+const photoController = new PhotoController();
+
+export async function coreRoutes(server: FastifyInstance) {
+  server.addHook('onRequest', async (request, reply) => {
+    try {
+      await request.jwtVerify();
+    } catch (err) {
+      reply.send(err);
+    }
+  });
+
+  server.post('/projects', projectController.create.bind(projectController));
+  server.get('/projects', projectController.list.bind(projectController));
+  server.get('/projects/:id', projectController.get.bind(projectController));
+  server.patch('/projects/:id', projectController.update.bind(projectController));
+  server.delete('/projects/:id', projectController.delete.bind(projectController));
+
+  server.post('/albums', albumController.create.bind(albumController));
+  server.get('/albums', albumController.list.bind(albumController));
+  server.get('/albums/:id', albumController.get.bind(albumController));
+  server.patch('/albums/:id', albumController.update.bind(albumController));
+  server.delete('/albums/:id', albumController.delete.bind(albumController));
+
+  server.post('/photos/import', photoController.importFiles.bind(photoController));
+  server.get('/photos', photoController.list.bind(photoController));
+}
