@@ -5,7 +5,7 @@ import { useKeyPressEvent } from 'react-use';
 import { useAutoSave } from '../hooks/useAutoSave';
 import { LayerPanel } from './LayerPanel';
 import { AssetLibrary } from './AssetLibrary';
-import { PropertiesPanel } from './PropertiesPanel';
+import { ImageAdjustmentsPanel } from './ImageAdjustmentsPanel';
 
 export const EditorWorkspace = () => {
   const { undo, redo, deleteElement, selectedId } = useCanvasStore();
@@ -55,7 +55,7 @@ export const EditorWorkspace = () => {
         </div>
         <div className="w-72 flex flex-col border-l border-gray-700 bg-gray-800">
           <LayerPanel />
-          <PropertiesPanel />
+          <ImageAdjustmentsPanel />
         </div>
       </div>
     </div>

@@ -147,6 +147,7 @@ model Photo {
   score        Float?   @default(0) // AI best photo score
   isDuplicate  Boolean  @default(false)
   storyGroup   String?  // AI event grouping
+  adjustments  String?  // JSON string storing non-destructive edit params (brightness, contrast, etc.)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   deletedAt    DateTime?

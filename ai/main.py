@@ -6,6 +6,9 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import os
 import io
+import cv2
+import numpy as np
+from rembg import remove
 
 app = FastAPI()
 
@@ -78,6 +81,42 @@ async def analyze_image(req: ImageRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
+class EditRequest(BaseModel):
+    filePath: str
+
+@app.post("/edit/auto-enhance")
+async def auto_enhance(req: EditRequest):
+    if not os.path.exists(req.filePath):
+        raise HTTPException(status_code=404, detail="File not found")
+    try:
+        img = cv2.imread(req.filePath)
+        # Convert to YUV to equalize brightness only (Y channel)
+        img_yuv = cv2.cvtColor(img, cv2.COLOR_BGR2YUV)
+        img_yuv[:,:,0] = cv2.equalizeHist(img_yuv[:,:,0])
+        enhanced_img = cv2.cvtColor(img_yuv, cv2.COLOR_YUV2BGR)
+        
+        # Save to temp file
+        out_path = req.filePath.replace(".", "_enhanced.")
+        cv2.imwrite(out_path, enhanced_img)
+        return {"enhancedPath": out_path}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/edit/remove-bg")
+async def remove_bg(req: EditRequest):
+    if not os.path.exists(req.filePath):
+        raise HTTPException(status_code=404, detail="File not found")
+    try:
+        with open(req.filePath, "rb") as f:
+            input_data = f.read()
+        subject_data = remove(input_data)
+        out_path = req.filePath.replace(".", "_nobg.")
+        with open(out_path, "wb") as f:
+            f.write(subject_data)
+        return {"noBgPath": out_path}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/health")
 def health():

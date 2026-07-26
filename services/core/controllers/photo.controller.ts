@@ -33,4 +33,19 @@ export class PhotoController {
     const photos = await photoRepo.findByAlbumId(albumId);
     return reply.send(photos);
   }
+
+  async updateAdjustments(request: FastifyRequest, reply: FastifyReply) {
+    const { id } = request.params as { id: string };
+    const { adjustments } = request.body as { adjustments: string };
+    
+    // Validate that it's valid JSON
+    try {
+      JSON.parse(adjustments);
+    } catch {
+      return reply.status(400).send({ error: 'adjustments must be valid JSON' });
+    }
+
+    const updated = await photoRepo.update(id, { adjustments });
+    return reply.send(updated);
+  }
 }

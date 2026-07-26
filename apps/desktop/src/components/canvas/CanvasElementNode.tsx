@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Image as KonvaImage, Transformer, Rect } from 'react-konva';
+import Konva from 'konva';
 import useImage from 'use-image';
 
 export const CanvasElementNode = React.memo(({ el, isSelected, onSelect, onChange }: any) => {
@@ -13,6 +14,16 @@ export const CanvasElementNode = React.memo(({ el, isSelected, onSelect, onChang
       trRef.current.getLayer().batchDraw();
     }
   }, [isSelected]);
+
+  // Apply cache and filters if image adjustments exist
+  useEffect(() => {
+    if (el.type === 'image' && shapeRef.current && image) {
+      const node = shapeRef.current;
+      node.cache();
+    }
+  }, [el.properties?.adjustments, image, el.width, el.height, el.type]);
+
+  const adjustments = el.properties?.adjustments || {};
 
   const onTransformEnd = () => {
     const node = shapeRef.current;
@@ -43,6 +54,10 @@ export const CanvasElementNode = React.memo(({ el, isSelected, onSelect, onChang
           onTap={onSelect}
           ref={shapeRef}
           {...el}
+          filters={[Konva.Filters.Brighten, Konva.Filters.Contrast, Konva.Filters.Blur]}
+          brightness={adjustments.brightness || 0}
+          contrast={adjustments.contrast || 0}
+          blurRadius={adjustments.blurRadius || 0}
           draggable={!el.locked}
           onDragEnd={(e) => {
             onChange({ x: e.target.x(), y: e.target.y() });

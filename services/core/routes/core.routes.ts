@@ -38,6 +38,7 @@ export async function coreRoutes(server: FastifyInstance) {
 
   server.post('/photos/import', photoController.importFiles.bind(photoController));
   server.get('/photos', photoController.list.bind(photoController));
+  server.patch('/photos/:id/adjustments', photoController.updateAdjustments.bind(photoController));
 
   server.get('/canvas/pages', canvasController.getPages.bind(canvasController));
   server.post('/canvas/pages', canvasController.createPage.bind(canvasController));

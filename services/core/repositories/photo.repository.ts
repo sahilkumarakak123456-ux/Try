@@ -18,4 +18,8 @@ export class PhotoRepository {
       where: { hash, albumId, status: { not: 'DELETED' } }
     });
   }
+
+  async update(id: string, data: Prisma.PhotoUpdateInput) {
+    return prisma.photo.update({ where: { id }, data });
+  }
 }
