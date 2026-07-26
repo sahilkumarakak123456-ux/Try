@@ -1,6 +1,7 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { AiService } from '../services/ai.service';
 import { prisma } from '@oneclick/database';
+import fetch from 'node-fetch';
 
 const aiService = new AiService();
 
@@ -26,37 +27,88 @@ export class AiController {
   }
 
   async autoGenerateLayout(request: FastifyRequest, reply: FastifyReply) {
-    const { albumId, templateId } = request.body as { albumId: string, templateId: string };
+    const { albumId, photoIds } = request.body as { albumId: string, photoIds?: string[] };
     
-    // Simplistic Auto-design logic:
-    // 1. Fetch top scored non-duplicate photos
-    const bestPhotos = await prisma.photo.findMany({
-      where: { albumId, status: 'ACTIVE', isDuplicate: false },
-      orderBy: { score: 'desc' },
-      take: 10
+    // Fetch photos
+    const whereClause: any = { albumId, status: 'ACTIVE', isDuplicate: false };
+    if (photoIds && photoIds.length > 0) {
+      whereClause.id = { in: photoIds };
+    }
+    
+    const photos = await prisma.photo.findMany({
+      where: whereClause,
+      include: { metadata: true }
     });
 
-    // 2. Fetch the requested template
-    const template = await prisma.template.findUnique({
-      where: { id: templateId },
+    if (photos.length === 0) {
+      return reply.status(400).send({ error: 'No photos to generate layout' });
+    }
+
+    // Fetch all active templates for matching
+    const templates = await prisma.template.findMany({
+      where: { status: 'ACTIVE' },
       include: { pages: { include: { layers: true } } }
     });
 
-    if (!template || bestPhotos.length === 0) {
-      return reply.status(400).send({ error: 'Not enough photos or template missing' });
+    // Structure request for AI engine
+    const aiPayload = {
+      photos: photos.map(p => ({
+        id: p.id,
+        url: p.url,
+        score: p.score,
+        width: p.metadata?.width || 1,
+        height: p.metadata?.height || 1,
+        faceCount: p.metadata?.faceCount || 0
+      })),
+      templates: templates.map(t => ({
+        id: t.id,
+        pages: t.pages.map(pg => ({
+          id: pg.id,
+          width: pg.width,
+          height: pg.height,
+          layers: pg.layers.map(l => ({
+            id: l.id,
+            type: l.type,
+            isPlaceholder: l.isPlaceholder,
+            width: l.width,
+            height: l.height
+          }))
+        }))
+      }))
+    };
+
+    // Call Python AI Service for layout recommendation
+    let bestTemplateId = null;
+    let mapping = [];
+    try {
+      const response = await fetch('http://localhost:8000/ai/smart-layout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(aiPayload)
+      });
+      const data = await response.json();
+      bestTemplateId = data.templateId;
+      mapping = data.mapping;
+    } catch (e: any) {
+      console.error('AI Layout Service Error:', e);
+      return reply.status(500).send({ error: 'AI Layout Generation failed' });
     }
 
-    // 3. Map photos onto image placeholders
-    const generatedPages = [];
-    let photoIndex = 0;
+    if (!bestTemplateId) {
+       return reply.status(400).send({ error: 'No suitable template found' });
+    }
 
+    const template = templates.find(t => t.id === bestTemplateId)!;
+    
+    const generatedPages = [];
     for (const tPage of template.pages) {
       const newPage = await prisma.albumPage.create({
         data: {
           albumId,
           pageNumber: tPage.pageNumber,
           width: tPage.width,
-          height: tPage.height
+          height: tPage.height,
+          templateId: template.id
         }
       });
 
@@ -65,13 +117,12 @@ export class AiController {
         let properties = tLayer.properties;
         let type = tLayer.type;
 
-        // If it's a placeholder, swap it with an actual photo
-        if (tLayer.isPlaceholder || tLayer.type === 'image') {
-          if (photoIndex < bestPhotos.length) {
-            properties = JSON.stringify({ src: `http://localhost:3003${bestPhotos[photoIndex]?.url}` });
-            type = 'image';
-            photoIndex++;
-          }
+        // Check mapping if it's a placeholder
+        const mappedPhoto = mapping.find((m: any) => m.layerId === tLayer.id);
+        
+        if (mappedPhoto) {
+           properties = JSON.stringify({ src: `http://localhost:3003${mappedPhoto.photoUrl}` });
+           type = 'image';
         }
 
         elementsData.push({
@@ -92,6 +143,6 @@ export class AiController {
       generatedPages.push(newPage);
     }
 
-    return reply.send({ message: 'Auto layout generated', pages: generatedPages.length });
+    return reply.send({ message: 'Auto layout generated', templateId: bestTemplateId, pages: generatedPages });
   }
 }

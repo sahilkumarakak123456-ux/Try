@@ -13,8 +13,10 @@
   "devDependencies": {
     "@oneclick/database": "^1.0.0",
     "@types/node": "^24.13.3",
+    "@types/node-fetch": "^2.6.13",
     "@types/sharp": "^0.31.1",
     "@types/uuid": "^10.0.0",
+    "node-fetch": "^2.7.0",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
   },

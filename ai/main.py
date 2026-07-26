@@ -103,6 +103,64 @@ async def auto_enhance(req: EditRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+from typing import List, Dict, Any
+
+class LayoutRequest(BaseModel):
+    photos: List[Dict[str, Any]]
+    templates: List[Dict[str, Any]]
+
+@app.post("/ai/smart-layout")
+async def smart_layout(req: LayoutRequest):
+    # Determine aspect ratios for photos
+    for photo in req.photos:
+        w = photo.get('width', 1)
+        h = photo.get('height', 1)
+        photo['aspectRatio'] = w / h
+        photo['isLandscape'] = w >= h
+
+    # Basic mapping: sort templates by placeholder count matching photo count
+    best_template = None
+    best_mapping = []
+
+    photo_count = len(req.photos)
+    
+    # Sort photos by score descending for best placements
+    sorted_photos = sorted(req.photos, key=lambda x: x.get('score', 0), reverse=True)
+
+    for template in req.templates:
+        placeholders = [l for l in template.get('layers', []) if l.get('isPlaceholder')]
+        if len(placeholders) == photo_count:
+            # We found a matching template
+            best_template = template
+            # Match photos to placeholders simply by sequential assignment
+            # In a full production engine, this would use Hungarian algorithm over aspect-ratio diffs.
+            for idx, ph in enumerate(placeholders):
+                assigned_photo = sorted_photos[idx]
+                best_mapping.append({
+                    'layerId': ph['id'],
+                    'photoId': assigned_photo['id'],
+                    'photoUrl': assigned_photo['url']
+                })
+            break
+
+    if not best_template and req.templates:
+        # Fallback to first
+        best_template = req.templates[0]
+        placeholders = [l for l in best_template.get('layers', []) if l.get('isPlaceholder')]
+        for idx, ph in enumerate(placeholders):
+            if idx < len(sorted_photos):
+                assigned_photo = sorted_photos[idx]
+                best_mapping.append({
+                    'layerId': ph['id'],
+                    'photoId': assigned_photo['id'],
+                    'photoUrl': assigned_photo['url']
+                })
+
+    return {
+        "templateId": best_template['id'] if best_template else None,
+        "mapping": best_mapping
+    }
+
 @app.post("/edit/remove-bg")
 async def remove_bg(req: EditRequest):
     if not os.path.exists(req.filePath):

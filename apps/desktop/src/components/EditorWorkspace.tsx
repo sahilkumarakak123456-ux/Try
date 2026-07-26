@@ -6,6 +6,7 @@ import { useAutoSave } from '../hooks/useAutoSave';
 import { LayerPanel } from './LayerPanel';
 import { AssetLibrary } from './AssetLibrary';
 import { ImageAdjustmentsPanel } from './ImageAdjustmentsPanel';
+import { TemplateRecommendationPanel } from './TemplateRecommendationPanel';
 
 export const EditorWorkspace = () => {
   const { undo, redo, deleteElement, selectedId } = useCanvasStore();
@@ -48,6 +49,7 @@ export const EditorWorkspace = () => {
       </div>
       <div className="flex flex-1 overflow-hidden">
         <div className="w-64 flex flex-col border-r border-gray-700 bg-gray-800 overflow-hidden">
+          <TemplateRecommendationPanel />
           <AssetLibrary />
         </div>
         <div className="flex-1 relative bg-gray-200">

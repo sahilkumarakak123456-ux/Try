@@ -25,6 +25,15 @@ export const CanvasElementNode = React.memo(({ el, isSelected, onSelect, onChang
 
   const adjustments = el.properties?.adjustments || {};
 
+  const cropAttributes = el.cropWidth && el.cropHeight ? {
+    crop: {
+      x: el.cropX || 0,
+      y: el.cropY || 0,
+      width: el.cropWidth,
+      height: el.cropHeight
+    }
+  } : {};
+
   const onTransformEnd = () => {
     const node = shapeRef.current;
     if (!node) return;
@@ -54,6 +63,9 @@ export const CanvasElementNode = React.memo(({ el, isSelected, onSelect, onChang
           onTap={onSelect}
           ref={shapeRef}
           {...el}
+          {...cropAttributes}
+          scaleX={el.scaleX || 1}
+          scaleY={el.scaleY || 1}
           filters={[Konva.Filters.Brighten, Konva.Filters.Contrast, Konva.Filters.Blur]}
           brightness={adjustments.brightness || 0}
           contrast={adjustments.contrast || 0}

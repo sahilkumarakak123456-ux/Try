@@ -102,6 +102,8 @@ model AlbumPage {
   layout    String?
   width     Float    @default(800)
   height    Float    @default(600)
+  bleedArea Float    @default(0)
+  templateId String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   deletedAt DateTime?
@@ -119,12 +121,18 @@ model AlbumPageElement {
   y           Float
   width       Float
   height      Float
+  scaleX      Float    @default(1)
+  scaleY      Float    @default(1)
+  cropX       Float?
+  cropY       Float?
+  cropWidth   Float?
+  cropHeight  Float?
   rotation    Float    @default(0)
   opacity     Float    @default(1)
   zIndex      Int      @default(0)
   locked      Boolean  @default(false)
   hidden      Boolean  @default(false)
-  properties  String?  // JSON string storing type-specific info (e.g. photoId, crop, src, font)
+  properties  String?  // JSON string storing type-specific info (e.g. photoId, src, font, adjustments)
   
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
