@@ -27,15 +27,18 @@ function createWindow() {
 app.whenReady().then(() => {
   // IPC Handlers for Auth token persistence
   ipcMain.handle('store-get', (event, key) => {
+    if (typeof key !== 'string') throw new Error('Invalid key type');
     return store.get(key);
   });
   
   ipcMain.handle('store-set', (event, key, value) => {
+    if (typeof key !== 'string') throw new Error('Invalid key type');
     store.set(key, value);
     return true;
   });
 
   ipcMain.handle('store-delete', (event, key) => {
+    if (typeof key !== 'string') throw new Error('Invalid key type');
     store.delete(key);
     return true;
   });

@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useCanvasStore } from '../stores/useCanvasStore';
-import { CanvasEditor } from '../components/CanvasEditor';
+import { CanvasEditor } from './canvas/CanvasEditor';
 import { useKeyPressEvent } from 'react-use';
+import { useAutoSave } from '../hooks/useAutoSave';
 
 export const EditorWorkspace = () => {
-  const { undo, redo, deleteElement, selectedId, elements } = useCanvasStore();
+  const { undo, redo, deleteElement, selectedId } = useCanvasStore();
   const [scale, setScale] = useState(1);
+  const [pageId] = useState('temp-page-123'); // Usually fetched from router params
+
+  useAutoSave(pageId);
 
   useKeyPressEvent('z', (e) => {
     if (e.ctrlKey || e.metaKey) {
@@ -25,15 +29,6 @@ export const EditorWorkspace = () => {
   useKeyPressEvent('Backspace', () => {
     if (selectedId) deleteElement(selectedId);
   });
-
-  // Mock Auto-save
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      // In production, we'd send 'elements' to the Fastify API (e.g. POST /api/core/canvas/pages/:id/elements)
-      console.log('Auto-saved elements to DB:', elements.length);
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, [elements]);
 
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-gray-900 text-white">

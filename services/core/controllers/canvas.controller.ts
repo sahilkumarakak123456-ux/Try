@@ -1,7 +1,25 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { CanvasRepository } from '../repositories/canvas.repository';
+import { z } from 'zod';
 
 const canvasRepo = new CanvasRepository();
+
+const ElementSchema = z.object({
+  id: z.string(),
+  type: z.string(),
+  x: z.number(),
+  y: z.number(),
+  width: z.number(),
+  height: z.number(),
+  rotation: z.number(),
+  opacity: z.number(),
+  zIndex: z.number(),
+  locked: z.boolean(),
+  hidden: z.boolean(),
+  properties: z.any() // Could refine if needed
+});
+
+const ElementsArraySchema = z.array(ElementSchema);
 
 export class CanvasController {
   async getPages(request: FastifyRequest, reply: FastifyReply) {
@@ -37,7 +55,13 @@ export class CanvasController {
   async saveElements(request: FastifyRequest, reply: FastifyReply) {
     const { id } = request.params as any;
     const { elements } = request.body as any;
-    const saved = await canvasRepo.saveElements(id, elements);
-    return reply.send(saved);
+    
+    try {
+      const parsedElements = ElementsArraySchema.parse(elements);
+      const saved = await canvasRepo.saveElements(id, parsedElements);
+      return reply.send(saved);
+    } catch (e: any) {
+      return reply.status(400).send({ error: 'Validation failed', details: e.errors });
+    }
   }
 }

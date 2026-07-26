@@ -133,6 +133,8 @@ model AlbumPageElement {
   
   albumPageId String
   albumPage   AlbumPage @relation(fields: [albumPageId], references: [id])
+  
+  @@index([albumPageId])
 }
 
 model Photo {
