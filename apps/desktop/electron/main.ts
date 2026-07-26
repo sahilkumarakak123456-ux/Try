@@ -1,6 +1,8 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import * as path from 'path';
+import Store from 'electron-store';
 
+const store = new Store();
 const isDev = process.env.NODE_ENV === 'development';
 
 function createWindow() {
@@ -10,7 +12,7 @@ function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: true,
-      contextIsolation: false,
+      contextIsolation: true,
     },
   });
 
@@ -23,6 +25,21 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  // IPC Handlers for Auth token persistence
+  ipcMain.handle('store-get', (event, key) => {
+    return store.get(key);
+  });
+  
+  ipcMain.handle('store-set', (event, key, value) => {
+    store.set(key, value);
+    return true;
+  });
+
+  ipcMain.handle('store-delete', (event, key) => {
+    store.delete(key);
+    return true;
+  });
+
   createWindow();
 
   app.on('activate', () => {

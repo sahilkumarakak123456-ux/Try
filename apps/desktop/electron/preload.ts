@@ -1,10 +1,7 @@
-window.addEventListener('DOMContentLoaded', () => {
-    const replaceText = (selector: string, text: string) => {
-      const element = document.getElementById(selector)
-      if (element) element.innerText = text
-    }
-  
-    for (const type of ['chrome', 'node', 'electron']) {
-      replaceText(`${type}-version`, process.versions[type as keyof NodeJS.ProcessVersions] as string)
-    }
-  })
+import { contextBridge, ipcRenderer } from 'electron';
+
+contextBridge.exposeInMainWorld('electronAPI', {
+  storeGet: (key: string) => ipcRenderer.invoke('store-get', key),
+  storeSet: (key: string, value: any) => ipcRenderer.invoke('store-set', key, value),
+  storeDelete: (key: string) => ipcRenderer.invoke('store-delete', key),
+});

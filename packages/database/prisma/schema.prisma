@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -25,6 +25,20 @@ model User {
   auditLogs AuditLog[]
   activityLogs ActivityLog[]
   sessions Session[]
+  otps     OTP[]
+}
+
+model OTP {
+  id        String   @id @default(uuid())
+  code      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  status    String   @default("ACTIVE") // ACTIVE, USED, EXPIRED
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
 }
 
 model Role {
