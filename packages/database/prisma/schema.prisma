@@ -100,6 +100,8 @@ model AlbumPage {
   id        String   @id @default(uuid())
   pageNumber Int
   layout    String?
+  width     Float    @default(800)
+  height    Float    @default(600)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   deletedAt DateTime?
@@ -107,6 +109,30 @@ model AlbumPage {
   
   albumId   String
   album     Album    @relation(fields: [albumId], references: [id])
+  elements  AlbumPageElement[]
+}
+
+model AlbumPageElement {
+  id          String   @id @default(uuid())
+  type        String   // "image", "text", "shape", etc.
+  x           Float
+  y           Float
+  width       Float
+  height      Float
+  rotation    Float    @default(0)
+  opacity     Float    @default(1)
+  zIndex      Int      @default(0)
+  locked      Boolean  @default(false)
+  hidden      Boolean  @default(false)
+  properties  String?  // JSON string storing type-specific info (e.g. photoId, crop, src, font)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  status      String   @default("ACTIVE")
+  
+  albumPageId String
+  albumPage   AlbumPage @relation(fields: [albumPageId], references: [id])
 }
 
 model Photo {

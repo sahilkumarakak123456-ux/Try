@@ -2,10 +2,12 @@ import { FastifyInstance } from 'fastify';
 import { ProjectController } from '../controllers/project.controller';
 import { AlbumController } from '../controllers/album.controller';
 import { PhotoController } from '../controllers/photo.controller';
+import { CanvasController } from '../controllers/canvas.controller';
 
 const projectController = new ProjectController();
 const albumController = new AlbumController();
 const photoController = new PhotoController();
+const canvasController = new CanvasController();
 
 export async function coreRoutes(server: FastifyInstance) {
   server.addHook('onRequest', async (request, reply) => {
@@ -30,4 +32,10 @@ export async function coreRoutes(server: FastifyInstance) {
 
   server.post('/photos/import', photoController.importFiles.bind(photoController));
   server.get('/photos', photoController.list.bind(photoController));
+
+  server.get('/canvas/pages', canvasController.getPages.bind(canvasController));
+  server.post('/canvas/pages', canvasController.createPage.bind(canvasController));
+  server.patch('/canvas/pages/:id', canvasController.updatePage.bind(canvasController));
+  server.delete('/canvas/pages/:id', canvasController.deletePage.bind(canvasController));
+  server.post('/canvas/pages/:id/elements', canvasController.saveElements.bind(canvasController));
 }
