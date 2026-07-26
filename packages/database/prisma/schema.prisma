@@ -259,44 +259,32 @@ model TemplateCategory {
   templates Template[]
 }
 
-model Background {
+model AssetCategory {
   id        String   @id @default(uuid())
   name      String
-  url       String
+  type      String   // background, frame, border, sticker, clipart, logo, icon, shape, font
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   deletedAt DateTime?
   status    String   @default("ACTIVE")
+  
+  assets    Asset[]
 }
 
-model Frame {
-  id        String   @id @default(uuid())
-  name      String
-  url       String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt DateTime?
-  status    String   @default("ACTIVE")
-}
-
-model Font {
-  id        String   @id @default(uuid())
-  name      String
-  url       String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt DateTime?
-  status    String   @default("ACTIVE")
-}
-
-model Sticker {
-  id        String   @id @default(uuid())
-  name      String
-  url       String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt DateTime?
-  status    String   @default("ACTIVE")
+model Asset {
+  id          String   @id @default(uuid())
+  name        String
+  url         String
+  previewUrl  String?
+  type        String   // background, frame, border, sticker, clipart, logo, icon, shape, font
+  isFavourite Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  status      String   @default("ACTIVE")
+  
+  categoryId  String?
+  category    AssetCategory? @relation(fields: [categoryId], references: [id])
 }
 
 model Export {

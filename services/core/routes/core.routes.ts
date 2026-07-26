@@ -4,12 +4,14 @@ import { AlbumController } from '../controllers/album.controller';
 import { PhotoController } from '../controllers/photo.controller';
 import { CanvasController } from '../controllers/canvas.controller';
 import { TemplateController } from '../controllers/template.controller';
+import { AssetController } from '../controllers/asset.controller';
 
 const projectController = new ProjectController();
 const albumController = new AlbumController();
 const photoController = new PhotoController();
 const canvasController = new CanvasController();
 const templateController = new TemplateController();
+const assetController = new AssetController();
 
 export async function coreRoutes(server: FastifyInstance) {
   server.addHook('onRequest', async (request, reply) => {
@@ -44,4 +46,8 @@ export async function coreRoutes(server: FastifyInstance) {
   server.post('/templates/import', templateController.importPsd.bind(templateController));
   server.get('/templates', templateController.list.bind(templateController));
   server.get('/templates/:id', templateController.get.bind(templateController));
+
+  server.post('/assets/import', assetController.importAssets.bind(assetController));
+  server.get('/assets', assetController.list.bind(assetController));
+  server.delete('/assets/:id', assetController.delete.bind(assetController));
 }
