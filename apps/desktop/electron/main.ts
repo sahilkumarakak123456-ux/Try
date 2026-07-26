@@ -54,6 +54,17 @@ app.whenReady().then(() => {
     return filePaths;
   });
 
+  ipcMain.handle('dialog-select-psd', async () => {
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Photoshop Templates', extensions: ['psd', 'psb'] }]
+    });
+    if (canceled) {
+      return [];
+    }
+    return filePaths;
+  });
+
   createWindow();
 
   app.on('activate', () => {

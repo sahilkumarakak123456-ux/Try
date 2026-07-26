@@ -3,6 +3,7 @@ import { useCanvasStore } from '../stores/useCanvasStore';
 import { CanvasEditor } from './canvas/CanvasEditor';
 import { useKeyPressEvent } from 'react-use';
 import { useAutoSave } from '../hooks/useAutoSave';
+import { TemplateBrowser } from './TemplateBrowser';
 
 export const EditorWorkspace = () => {
   const { undo, redo, deleteElement, selectedId } = useCanvasStore();
@@ -71,15 +72,20 @@ export const EditorWorkspace = () => {
         <div className="flex-1 relative bg-gray-200">
           <CanvasEditor scale={scale} />
         </div>
-        <div className="w-64 border-l border-gray-700 bg-gray-800 p-4">
-          <h3 className="text-sm font-semibold mb-4 text-gray-400 uppercase tracking-wider">Properties</h3>
-          {selectedId ? (
-             <div className="text-sm text-gray-300">
-               Element Selected: {selectedId.slice(0, 8)}
-             </div>
-          ) : (
-            <div className="text-sm text-gray-500 italic">No element selected</div>
-          )}
+        <div className="w-72 flex flex-col border-l border-gray-700 bg-gray-800">
+          <div className="p-4 border-b border-gray-700">
+            <h3 className="text-sm font-semibold mb-4 text-gray-400 uppercase tracking-wider">Properties</h3>
+            {selectedId ? (
+               <div className="text-sm text-gray-300">
+                 Element Selected: {selectedId.slice(0, 8)}
+               </div>
+            ) : (
+              <div className="text-sm text-gray-500 italic">No element selected</div>
+            )}
+          </div>
+          <div className="flex-1 overflow-hidden">
+            <TemplateBrowser />
+          </div>
         </div>
       </div>
     </div>

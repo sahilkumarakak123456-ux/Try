@@ -178,13 +178,74 @@ model PhotoMetadata {
 model Template {
   id          String   @id @default(uuid())
   name        String
+  previewUrl  String?
+  metadata    String?  // JSON string storing PSD metadata, width, height, etc.
+  isFavourite Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   deletedAt   DateTime?
   status      String   @default("ACTIVE")
   
-  categoryId  String
-  category    TemplateCategory @relation(fields: [categoryId], references: [id])
+  categoryId  String?
+  category    TemplateCategory? @relation(fields: [categoryId], references: [id])
+  pages       TemplatePage[]
+  assets      TemplateAsset[]
+}
+
+model TemplatePage {
+  id          String   @id @default(uuid())
+  pageNumber  Int      @default(1)
+  width       Float
+  height      Float
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  status      String   @default("ACTIVE")
+  
+  templateId  String
+  template    Template @relation(fields: [templateId], references: [id])
+  layers      TemplateLayer[]
+}
+
+model TemplateLayer {
+  id             String   @id @default(uuid())
+  name           String
+  type           String   // image, text, shape, group, placeholder
+  x              Float
+  y              Float
+  width          Float
+  height         Float
+  rotation       Float    @default(0)
+  opacity        Float    @default(1)
+  zIndex         Int      @default(0)
+  locked         Boolean  @default(false)
+  hidden         Boolean  @default(false)
+  isPlaceholder  Boolean  @default(false)
+  properties     String?  // JSON for text settings (font, size, color) or shape attributes
+  parentId       String?  // For layer groups
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+  status         String   @default("ACTIVE")
+  
+  templatePageId String
+  templatePage   TemplatePage @relation(fields: [templatePageId], references: [id])
+  
+  @@index([templatePageId])
+}
+
+model TemplateAsset {
+  id          String   @id @default(uuid())
+  filename    String
+  url         String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  status      String   @default("ACTIVE")
+  
+  templateId  String
+  template    Template @relation(fields: [templateId], references: [id])
 }
 
 model TemplateCategory {
