@@ -65,6 +65,29 @@ app.whenReady().then(() => {
     return filePaths;
   });
 
+  ipcMain.handle('dialog-select-directory', async () => {
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+      properties: ['openDirectory']
+    });
+    if (canceled) {
+      return null;
+    }
+    return filePaths[0];
+  });
+
+  ipcMain.handle('save-export-file', async (event, filename, dataUrl) => {
+    try {
+      const fs = require('fs');
+      const base64Data = dataUrl.replace(/^data:image\/\w+;base64,/, "");
+      const buffer = Buffer.from(base64Data, 'base64');
+      fs.writeFileSync(filename, buffer);
+      return true;
+    } catch (e: any) {
+      console.error(e);
+      throw new Error('Failed to save export file');
+    }
+  });
+
   createWindow();
 
   app.on('activate', () => {

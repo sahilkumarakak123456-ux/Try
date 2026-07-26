@@ -1,11 +1,9 @@
-import { useRef } from 'react';
 import { Stage, Layer, Rect } from 'react-konva';
 import { useCanvasStore } from '../../stores/useCanvasStore';
 import { CanvasElementNode } from './CanvasElementNode';
 
-export const CanvasEditor = ({ scale = 1 }: { scale?: number }) => {
+export const CanvasEditor = ({ scale = 1, stageRef }: { scale?: number, stageRef: any }) => {
   const { elements, selectedId, selectElement, updateElement, addElement } = useCanvasStore();
-  const stageRef = useRef<any>(null);
 
   const checkDeselect = (e: any) => {
     const clickedOnEmpty = e.target === e.target.getStage() || e.target.name() === 'canvas-bg';

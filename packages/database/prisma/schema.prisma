@@ -8,440 +8,447 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
+  id        String    @id @default(uuid())
+  email     String    @unique
   password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("ACTIVE")
-  
-  roleId    String?
-  role      Role?    @relation(fields: [roleId], references: [id])
-  projects  Project[]
-  exports   Export[]
-  aiJobs    AIJob[]
-  licenses  License[]
-  auditLogs AuditLog[]
+  status    String    @default("ACTIVE")
+
+  roleId       String?
+  role         Role?         @relation(fields: [roleId], references: [id])
+  projects     Project[]
+  exports      Export[]
+  aiJobs       AIJob[]
+  licenses     License[]
+  auditLogs    AuditLog[]
   activityLogs ActivityLog[]
-  sessions Session[]
-  otps     OTP[]
+  sessions     Session[]
+  otps         OTP[]
 }
 
 model OTP {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   code      String
   expiresAt DateTime
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("ACTIVE") // ACTIVE, USED, EXPIRED
-  
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  status    String    @default("ACTIVE") // ACTIVE, USED, EXPIRED
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
 }
 
 model Role {
-  id          String   @id @default(uuid())
-  name        String   @unique
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  deletedAt   DateTime?
-  status      String   @default("ACTIVE")
-  
+  id        String    @id @default(uuid())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  status    String    @default("ACTIVE")
+
   users       User[]
   permissions Permission[]
 }
 
 model Permission {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   action    String
   resource  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("ACTIVE")
-  
-  roleId    String
-  role      Role     @relation(fields: [roleId], references: [id])
+  status    String    @default("ACTIVE")
+
+  roleId String
+  role   Role   @relation(fields: [roleId], references: [id])
 }
 
 model Project {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   name        String
   description String?
-  isFavourite Boolean  @default(false)
-  isPinned    Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  isFavourite Boolean   @default(false)
+  isPinned    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
-  status      String   @default("ACTIVE") // ACTIVE, ARCHIVED, DELETED
-  
-  userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  albums      Album[]
+  status      String    @default("ACTIVE") // ACTIVE, ARCHIVED, DELETED
+
+  userId String
+  user   User     @relation(fields: [userId], references: [id])
+  albums Album[]
+  Export Export[]
 }
 
 model Album {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("ACTIVE")
-  
+  status    String    @default("ACTIVE")
+
   projectId String
-  project   Project  @relation(fields: [projectId], references: [id])
+  project   Project     @relation(fields: [projectId], references: [id])
   pages     AlbumPage[]
   photos    Photo[]
 }
 
 model AlbumPage {
-  id        String   @id @default(uuid())
+  id         String    @id @default(uuid())
   pageNumber Int
-  layout    String?
-  width     Float    @default(800)
-  height    Float    @default(600)
-  bleedArea Float    @default(0)
+  layout     String?
+  width      Float     @default(800)
+  height     Float     @default(600)
+  bleedArea  Float     @default(0)
   templateId String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt DateTime?
-  status    String   @default("ACTIVE")
-  
-  albumId   String
-  album     Album    @relation(fields: [albumId], references: [id])
-  elements  AlbumPageElement[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+  status     String    @default("ACTIVE")
+
+  albumId  String
+  album    Album              @relation(fields: [albumId], references: [id])
+  elements AlbumPageElement[]
 }
 
 model AlbumPageElement {
-  id          String   @id @default(uuid())
-  type        String   // "image", "text", "shape", etc.
-  x           Float
-  y           Float
-  width       Float
-  height      Float
-  scaleX      Float    @default(1)
-  scaleY      Float    @default(1)
-  cropX       Float?
-  cropY       Float?
-  cropWidth   Float?
-  cropHeight  Float?
-  rotation    Float    @default(0)
-  opacity     Float    @default(1)
-  zIndex      Int      @default(0)
-  locked      Boolean  @default(false)
-  hidden      Boolean  @default(false)
-  properties  String?  // JSON string storing type-specific info (e.g. photoId, src, font, adjustments)
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  deletedAt   DateTime?
-  status      String   @default("ACTIVE")
-  
+  id         String  @id @default(uuid())
+  type       String // "image", "text", "shape", etc.
+  x          Float
+  y          Float
+  width      Float
+  height     Float
+  scaleX     Float   @default(1)
+  scaleY     Float   @default(1)
+  cropX      Float?
+  cropY      Float?
+  cropWidth  Float?
+  cropHeight Float?
+  rotation   Float   @default(0)
+  opacity    Float   @default(1)
+  zIndex     Int     @default(0)
+  locked     Boolean @default(false)
+  hidden     Boolean @default(false)
+  properties String? // JSON string storing type-specific info (e.g. photoId, src, font, adjustments)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  status    String    @default("ACTIVE")
+
   albumPageId String
   albumPage   AlbumPage @relation(fields: [albumPageId], references: [id])
-  
+
   @@index([albumPageId])
 }
 
 model Photo {
-  id           String   @id @default(uuid())
-  url          String
-  thumbnailUrl String?
-  filename     String
-  hash         String?  // exact file hash
+  id             String    @id @default(uuid())
+  url            String
+  thumbnailUrl   String?
+  filename       String
+  hash           String? // exact file hash
   perceptualHash String? // for visual duplicates
-  score        Float?   @default(0) // AI best photo score
-  isDuplicate  Boolean  @default(false)
-  storyGroup   String?  // AI event grouping
-  adjustments  String?  // JSON string storing non-destructive edit params (brightness, contrast, etc.)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  deletedAt    DateTime?
-  status       String   @default("ACTIVE")
-  
-  albumId      String?
-  album        Album?   @relation(fields: [albumId], references: [id])
-  metadata     PhotoMetadata?
+  score          Float?    @default(0) // AI best photo score
+  isDuplicate    Boolean   @default(false)
+  storyGroup     String? // AI event grouping
+  adjustments    String? // JSON string storing non-destructive edit params (brightness, contrast, etc.)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+  status         String    @default("ACTIVE")
+
+  albumId  String?
+  album    Album?         @relation(fields: [albumId], references: [id])
+  metadata PhotoMetadata?
 }
 
 model PhotoMetadata {
-  id          String   @id @default(uuid())
-  width       Int
-  height      Int
-  format      String
-  size        Int
-  camera      String?
-  lens        String?
-  orientation Int?
-  gps         String?
+  id           String    @id @default(uuid())
+  width        Int
+  height       Int
+  format       String
+  size         Int
+  camera       String?
+  lens         String?
+  orientation  Int?
+  gps          String?
   colorProfile String?
-  createdDate DateTime?
+  createdDate  DateTime?
   modifiedDate DateTime?
-  
+
   // AI Metrics
-  faceCount     Int?     @default(0)
-  smileCount    Int?     @default(0)
-  eyesOpenCount Int?     @default(0)
-  blurScore     Float?   @default(0)
-  sharpnessScore Float?  @default(0)
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  deletedAt   DateTime?
-  status      String   @default("ACTIVE")
-  
-  photoId     String   @unique
-  photo       Photo    @relation(fields: [photoId], references: [id])
+  faceCount      Int?   @default(0)
+  smileCount     Int?   @default(0)
+  eyesOpenCount  Int?   @default(0)
+  blurScore      Float? @default(0)
+  sharpnessScore Float? @default(0)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  status    String    @default("ACTIVE")
+
+  photoId String @unique
+  photo   Photo  @relation(fields: [photoId], references: [id])
 }
 
 model Template {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   name        String
   previewUrl  String?
-  metadata    String?  // JSON string storing PSD metadata, width, height, etc.
-  isFavourite Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  metadata    String? // JSON string storing PSD metadata, width, height, etc.
+  isFavourite Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
-  status      String   @default("ACTIVE")
-  
-  categoryId  String?
-  category    TemplateCategory? @relation(fields: [categoryId], references: [id])
-  pages       TemplatePage[]
-  assets      TemplateAsset[]
+  status      String    @default("ACTIVE")
+
+  categoryId String?
+  category   TemplateCategory? @relation(fields: [categoryId], references: [id])
+  pages      TemplatePage[]
+  assets     TemplateAsset[]
 }
 
 model TemplatePage {
-  id          String   @id @default(uuid())
-  pageNumber  Int      @default(1)
-  width       Float
-  height      Float
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  deletedAt   DateTime?
-  status      String   @default("ACTIVE")
-  
-  templateId  String
-  template    Template @relation(fields: [templateId], references: [id])
-  layers      TemplateLayer[]
+  id         String    @id @default(uuid())
+  pageNumber Int       @default(1)
+  width      Float
+  height     Float
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+  status     String    @default("ACTIVE")
+
+  templateId String
+  template   Template        @relation(fields: [templateId], references: [id])
+  layers     TemplateLayer[]
 }
 
 model TemplateLayer {
-  id             String   @id @default(uuid())
-  name           String
-  type           String   // image, text, shape, group, placeholder
-  x              Float
-  y              Float
-  width          Float
-  height         Float
-  rotation       Float    @default(0)
-  opacity        Float    @default(1)
-  zIndex         Int      @default(0)
-  locked         Boolean  @default(false)
-  hidden         Boolean  @default(false)
-  isPlaceholder  Boolean  @default(false)
-  properties     String?  // JSON for text settings (font, size, color) or shape attributes
-  parentId       String?  // For layer groups
-  
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  deletedAt      DateTime?
-  status         String   @default("ACTIVE")
-  
+  id            String  @id @default(uuid())
+  name          String
+  type          String // image, text, shape, group, placeholder
+  x             Float
+  y             Float
+  width         Float
+  height        Float
+  rotation      Float   @default(0)
+  opacity       Float   @default(1)
+  zIndex        Int     @default(0)
+  locked        Boolean @default(false)
+  hidden        Boolean @default(false)
+  isPlaceholder Boolean @default(false)
+  properties    String? // JSON for text settings (font, size, color) or shape attributes
+  parentId      String? // For layer groups
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  status    String    @default("ACTIVE")
+
   templatePageId String
   templatePage   TemplatePage @relation(fields: [templatePageId], references: [id])
-  
+
   @@index([templatePageId])
 }
 
 model TemplateAsset {
-  id          String   @id @default(uuid())
-  filename    String
-  url         String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  deletedAt   DateTime?
-  status      String   @default("ACTIVE")
-  
-  templateId  String
-  template    Template @relation(fields: [templateId], references: [id])
+  id        String    @id @default(uuid())
+  filename  String
+  url       String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  status    String    @default("ACTIVE")
+
+  templateId String
+  template   Template @relation(fields: [templateId], references: [id])
 }
 
 model TemplateCategory {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("ACTIVE")
-  
+  status    String    @default("ACTIVE")
+
   templates Template[]
 }
 
 model AssetCategory {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   name      String
-  type      String   // background, frame, border, sticker, clipart, logo, icon, shape, font
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  type      String // background, frame, border, sticker, clipart, logo, icon, shape, font
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("ACTIVE")
-  
-  assets    Asset[]
+  status    String    @default("ACTIVE")
+
+  assets Asset[]
 }
 
 model Asset {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   name        String
   url         String
   previewUrl  String?
-  type        String   // background, frame, border, sticker, clipart, logo, icon, shape, font
-  isFavourite Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  type        String // background, frame, border, sticker, clipart, logo, icon, shape, font
+  isFavourite Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
-  status      String   @default("ACTIVE")
-  
-  categoryId  String?
-  category    AssetCategory? @relation(fields: [categoryId], references: [id])
+  status      String    @default("ACTIVE")
+
+  categoryId String?
+  category   AssetCategory? @relation(fields: [categoryId], references: [id])
 }
 
 model Export {
-  id        String   @id @default(uuid())
-  format    String
-  url       String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt DateTime?
-  status    String   @default("PENDING") // PENDING, SUCCESS, FAILED
-  
+  id         String    @id @default(uuid())
+  format     String
+  url        String?
+  dpi        Int       @default(300)
+  pageRange  String?
+  outputPath String?
+  settings   String? // JSON tracking configuration (compression, quality, bleed)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+  status     String    @default("PENDING") // PENDING, PROCESSING, SUCCESS, FAILED
+
   userId    String
   user      User     @relation(fields: [userId], references: [id])
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id])
 }
 
 model AIJob {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   type      String
   result    String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
-  
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  status    String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
 }
 
 model License {
-  id             String   @id @default(uuid())
-  key            String   @unique
-  activationLimit Int     @default(1)
-  expiresAt      DateTime?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  deletedAt      DateTime?
-  status         String   @default("ACTIVE") // ACTIVE, EXPIRED, REVOKED
-  
-  userId         String
-  user           User     @relation(fields: [userId], references: [id])
-  devices        LicenseDevice[]
-  activations    ActivationHistory[]
+  id              String    @id @default(uuid())
+  key             String    @unique
+  activationLimit Int       @default(1)
+  expiresAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+  status          String    @default("ACTIVE") // ACTIVE, EXPIRED, REVOKED
+
+  userId      String
+  user        User                @relation(fields: [userId], references: [id])
+  devices     LicenseDevice[]
+  activations ActivationHistory[]
 }
 
 model LicenseDevice {
-  id                 String   @id @default(uuid())
+  id                 String    @id @default(uuid())
   machineFingerprint String
   deviceName         String?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
   deletedAt          DateTime?
-  status             String   @default("ACTIVE") // ACTIVE, INACTIVE
-  
-  licenseId          String
-  license            License  @relation(fields: [licenseId], references: [id])
+  status             String    @default("ACTIVE") // ACTIVE, INACTIVE
+
+  licenseId String
+  license   License @relation(fields: [licenseId], references: [id])
 }
 
 model ActivationHistory {
-  id          String   @id @default(uuid())
-  action      String   // ACTIVATE, DEACTIVATE, TRANSFER
+  id                 String    @id @default(uuid())
+  action             String // ACTIVATE, DEACTIVATE, TRANSFER
   machineFingerprint String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  deletedAt   DateTime?
-  status      String   @default("SUCCESS") // SUCCESS, FAILED
-  
-  licenseId   String
-  license     License  @relation(fields: [licenseId], references: [id])
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime?
+  status             String    @default("SUCCESS") // SUCCESS, FAILED
+
+  licenseId String
+  license   License @relation(fields: [licenseId], references: [id])
 }
 
 model Notifications {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   title     String
   content   String
-  isRead    Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  isRead    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("ACTIVE")
+  status    String    @default("ACTIVE")
 }
 
 model Settings {
-  id        String   @id @default(uuid())
-  key       String   @unique
+  id        String    @id @default(uuid())
+  key       String    @unique
   value     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("ACTIVE")
+  status    String    @default("ACTIVE")
 }
 
 model AuditLog {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   action    String
   details   String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("ACTIVE")
-  
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id])
+  status    String    @default("ACTIVE")
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
 }
 
 model ActivityLog {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   activity  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("ACTIVE")
-  
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id])
+  status    String    @default("ACTIVE")
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
 }
 
 model AppConfigurations {
-  id        String   @id @default(uuid())
-  key       String   @unique
+  id        String    @id @default(uuid())
+  key       String    @unique
   value     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  status    String   @default("ACTIVE")
+  status    String    @default("ACTIVE")
 }
 
 model Session {
-  id           String   @id @default(uuid())
-  refreshToken String   @unique
+  id           String    @id @default(uuid())
+  refreshToken String    @unique
   deviceInfo   String?
   expiresAt    DateTime
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
   deletedAt    DateTime?
-  status       String   @default("ACTIVE") // ACTIVE, REVOKED
-  
-  userId       String
-  user         User     @relation(fields: [userId], references: [id])
+  status       String    @default("ACTIVE") // ACTIVE, REVOKED
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
 }

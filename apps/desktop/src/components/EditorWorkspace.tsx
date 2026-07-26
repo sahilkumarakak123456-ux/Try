@@ -7,10 +7,13 @@ import { LayerPanel } from './LayerPanel';
 import { AssetLibrary } from './AssetLibrary';
 import { ImageAdjustmentsPanel } from './ImageAdjustmentsPanel';
 import { TemplateRecommendationPanel } from './TemplateRecommendationPanel';
+import { ExportDialog } from './ExportDialog';
+import { useRef } from 'react';
 
 export const EditorWorkspace = () => {
   const { undo, redo, deleteElement, selectedId } = useCanvasStore();
   const [scale, setScale] = useState(1);
+  const stageRef = useRef<any>(null);
   const [pageId] = useState('temp-page-123'); // Usually fetched from router params
 
   useAutoSave(pageId);
@@ -53,9 +56,10 @@ export const EditorWorkspace = () => {
           <AssetLibrary />
         </div>
         <div className="flex-1 relative bg-gray-200">
-          <CanvasEditor scale={scale} />
+          <CanvasEditor scale={scale} stageRef={stageRef} />
         </div>
         <div className="w-72 flex flex-col border-l border-gray-700 bg-gray-800">
+          <ExportDialog stageRef={stageRef} />
           <LayerPanel />
           <ImageAdjustmentsPanel />
         </div>

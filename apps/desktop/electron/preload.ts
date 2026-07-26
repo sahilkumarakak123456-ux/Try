@@ -6,4 +6,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   storeDelete: (key: string) => ipcRenderer.invoke('store-delete', key),
   selectPhotos: () => ipcRenderer.invoke('dialog-select-photos'),
   selectPsd: () => ipcRenderer.invoke('dialog-select-psd'),
+  selectDirectory: () => ipcRenderer.invoke('dialog-select-directory'),
+  saveExportFile: (filename: string, dataUrl: string) => ipcRenderer.invoke('save-export-file', filename, dataUrl),
 });
